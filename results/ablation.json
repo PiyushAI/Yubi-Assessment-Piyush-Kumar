@@ -1,0 +1,12 @@
+{
+  "in_distribution": {
+    "mae_anchored_gbm": 0.439801,
+    "mae_benchmark_only": 10.21134,
+    "mae_unanchored_gbm": 0.541042
+  },
+  "rate_regime_plus_3pp": {
+    "mae_anchored_gbm": 0.571703,
+    "mae_benchmark_only": 9.03854,
+    "mae_unanchored_gbm": 0.647366
+  }
+}

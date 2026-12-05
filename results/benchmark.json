@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "cpu_count": 8,
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.7",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threads_used": 1
+  },
+  "latency": {
+    "batch": {
+      "bonds_per_second": 42804.004761,
+      "seconds": 0.070087,
+      "size": 3000
+    },
+    "single_bond_ms": {
+      "p50": 0.60145,
+      "p95": 1.364685,
+      "p99": 2.251862
+    }
+  }
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "illiquid"
+version = "1.1.0"
+description = "Illiquid fixed-income valuation with finite-sample conformal uncertainty calibration"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "cloudpickle==3.1.3",
+    "joblib==1.6.0",
+    "narwhals==2.30.0",
+    "numpy==2.5.4",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "threadpoolctl==3.7.0",
+]
+
+[project.scripts]
+illiquid = "illiquid.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
