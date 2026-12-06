@@ -72,6 +72,10 @@ st.markdown(
   }
   div[data-testid="stMetricValue"] {
     font-variant-numeric: tabular-nums;
+    font-size: 1.5rem !important;
+  }
+  div[data-testid="stMetricLabel"] p {
+    font-size: 0.82rem !important;
   }
 </style>
 """,
@@ -222,11 +226,12 @@ with tab_single:
     active_row = next(r for r in res["methods"] if r["method"] == method)
 
     with c_view:
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Point Dirty Price", f"{active_row['point']:.3f}", f"{res['residual_spread_pts']:+.3f} vs PV")
-        k2.metric(f"{confidence_pct}% Interval", f"[{active_row['lo']:.2f}, {active_row['hi']:.2f}]", f"width {active_row['width']:.3f}")
-        k3.metric("Risk-Free PV Anchor", f"{res['benchmark_pv']:.3f}", "Nelson-Siegel s=0")
-        k4.metric("Error Scale (sigma_hat)", f"{active_row['sigma_hat']:.3f}", f"bucket: {res['liquidity_bucket']}")
+        r1c1, r1c2 = st.columns(2)
+        r1c1.metric("Point Dirty Price", f"{active_row['point']:.3f}", f"{res['residual_spread_pts']:+.3f} vs Risk-Free PV")
+        r1c2.metric(f"{confidence_pct}% Conformal Interval", f"[{active_row['lo']:.2f}, {active_row['hi']:.2f}]", f"width {active_row['width']:.3f}")
+        r2c1, r2c2 = st.columns(2)
+        r2c1.metric("Risk-Free PV Anchor", f"{res['benchmark_pv']:.3f}", "Nelson-Siegel s = 0")
+        r2c2.metric("Error Scale (sigma_hat)", f"{active_row['sigma_hat']:.3f}", f"liquidity bucket: {res['liquidity_bucket']}")
 
         st.markdown("##### Interval Comparison Across Calibration Methods")
         mdf = pd.DataFrame(res["methods"])
@@ -411,11 +416,11 @@ with tab_cal:
             .encode(
                 x=alt.X("nominal:Q", title="Nominal Coverage", scale=alt.Scale(domain=[0.48, 1.0])),
                 y=alt.Y("empirical:Q", title="Empirical Coverage", scale=alt.Scale(domain=[0.3, 1.0])),
-                color=alt.Color("method:N", title="Method"),
+                color=alt.Color("method:N", title="Method", legend=alt.Legend(orient="top")),
                 tooltip=["method:N", alt.Tooltip("nominal:Q", format=".2f"), alt.Tooltip("empirical:Q", format=".4f"), alt.Tooltip("gap:Q", format="+.4f")],
             )
         )
-        st.altair_chart((ref_line + curves).properties(height=320), width="stretch")
+        st.altair_chart((ref_line + curves).properties(height=255), width="stretch")
 
 
 # ================================================================== TAB 4
@@ -444,11 +449,15 @@ with tab_aci:
         target_rule = alt.Chart(pd.DataFrame({"cov": [1.0 - alpha]})).mark_rule(strokeDash=[3, 3], color="#10B981").encode(y="cov:Q")
         aci_chart = (
             alt.Chart(tdf)
-            .mark_line(strokeWidth=2.2)
+            .mark_line(strokeWidth=2.4)
             .encode(
                 x=alt.X("step:Q", title="Sequential Bond Stream (Red Line = Shock Onset)"),
                 y=alt.Y("Rolling Coverage (50-bond window):Q", scale=alt.Scale(domain=[0.0, 1.05])),
-                color=alt.Color("Strategy:N"),
+                color=alt.Color(
+                    "Strategy:N",
+                    scale=alt.Scale(domain=["Online ACI", "Static Split"], range=["#10B981", "#F59E0B"]),
+                    legend=alt.Legend(orient="top"),
+                ),
             )
         )
         st.altair_chart((aci_chart + shock_rule + target_rule).properties(height=300), width="stretch")
@@ -459,24 +468,25 @@ with tab_aci:
         if abl:
             abl_rows = []
             for scen, vals in abl.items():
+                scen_lbl = "In-Distribution" if scen == "in_distribution" else "+3pp Rate Regime"
                 for label, key in (
-                    ("Benchmark Only (PV)", "mae_benchmark_only"),
+                    ("PV Benchmark", "mae_benchmark_only"),
                     ("Unanchored GBM", "mae_unanchored_gbm"),
-                    ("Anchored GBM (Shipped)", "mae_anchored_gbm"),
+                    ("Anchored GBM", "mae_anchored_gbm"),
                 ):
-                    abl_rows.append({"Scenario": scen, "Model": label, "MAE": vals[key]})
+                    abl_rows.append({"Scenario": scen_lbl, "Model": label, "MAE": vals[key]})
             adf = pd.DataFrame(abl_rows)
             achart = (
                 alt.Chart(adf)
                 .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
                 .encode(
-                    y=alt.Y("Model:N", sort=["Anchored GBM (Shipped)", "Unanchored GBM", "Benchmark Only (PV)"], title=None),
-                    x=alt.X("MAE:Q", title="Point MAE (Price Points per 100 Face)"),
-                    color=alt.Color("Scenario:N", title="Test Regime"),
+                    y=alt.Y("Model:N", sort=["Anchored GBM", "Unanchored GBM", "PV Benchmark"], title=None, axis=alt.Axis(labelLimit=130)),
+                    x=alt.X("MAE:Q", title="Point MAE (Price Points per 100 Face)", scale=alt.Scale(domain=[0, 11.5])),
+                    color=alt.Color("Scenario:N", scale=alt.Scale(range=["#38BDF8", "#F59E0B"]), legend=alt.Legend(orient="top")),
                     row=alt.Row("Scenario:N", title=None),
                     tooltip=["Scenario:N", "Model:N", alt.Tooltip("MAE:Q", format=".4f")],
                 )
-                .properties(height=110)
+                .properties(height=105)
             )
             st.altair_chart(achart, width="stretch")
             st.caption("Anchoring to risk-free PV injects exact rate-level structure that decision trees cannot extrapolate in unseen +3pp rate regimes.")
