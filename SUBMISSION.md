@@ -2,7 +2,7 @@
 **Candidate Name:** Piyush Kumar
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE10572
 **GitHub Repository Link:** `https://github.com/PiyushAI/Yubi-Assessment-Piyush-Kumar`
-**Target Commit Hash:** `ffa73dc`
+**Target Commit Hash:** `0e9fc81`
 
 ## 1. Problem Definition
 Illiquid bonds lack reliable market prints. A valuation engine must emit both a point price and an interval whose stated confidence holds empirically: a 90% interval must cover realized prices >=90% of the time, including on illiquid bonds and under distribution shift.
