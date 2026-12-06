@@ -1,6 +1,6 @@
 IMAGE ?= yubi-p2
 
-.PHONY: run test run-local test-local
+.PHONY: run test run-local test-local ui-local
 
 # ONE COMMAND: build the pinned image and run the whole pipeline (artifacts land in ./results)
 run:
@@ -18,3 +18,7 @@ run-local:
 
 test-local:
 	PYTHONPATH=src python -m unittest discover -s tests -t . -v
+
+# interactive Streamlit fixed-income desk workbench (needs requirements-ui.lock.txt)
+ui-local:
+	PYTHONPATH=src streamlit run src/illiquid/app.py

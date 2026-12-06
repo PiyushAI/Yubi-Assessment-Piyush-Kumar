@@ -14,7 +14,16 @@ No `make`?
 - **Windows PowerShell:** `docker build -t yubi-p2 . ; docker run --rm -v "${PWD}/results:/app/results" yubi-p2`
 
 Without Docker (needs `pip install -r requirements.lock.txt`): `make run-local` (or `PYTHONPATH=src python -m illiquid.cli run --seed 7 --out results`).
-Tests: `make test` (Docker) or `make test-local` — **55** unit / edge-case / concurrency / invariant / adversarial tests.
+Tests: `make test` (Docker) or `make test-local` — **61** unit / edge-case / concurrency / invariant / UI tests.
+
+## Interactive Streamlit Workbench
+
+```bash
+pip install -r requirements-ui.lock.txt
+make ui-local     # or: streamlit run src/illiquid/app.py
+```
+
+Includes 5 analytical tabs: (1) Single-Bond Pricer with live method comparison, Nelson-Siegel curve, missing-quote toggle, and stress sweeps; (2) Batch CSV Desk Pricing with schema validation and export; (3) Calibration Reliability Curves & Shift ESS Diagnostics; (4) Interactive Online ACI Crisis Shock Simulator & Anchoring Ablation; (5) Runtime Latency & Invariants.
 
 ## What the pipeline does
 
@@ -74,11 +83,12 @@ Without `--train` or `--model` the model trains on the built-in synthetic market
 ## Layout
 
 ```
-pyproject.toml · Dockerfile · Makefile · requirements.lock.txt
+pyproject.toml · Dockerfile · Makefile · requirements.lock.txt · requirements-ui.lock.txt
 src/illiquid/  curve.py (PV math) · data.py (synthetic market + exact covariate-shift sampler) · schema.py (validation)
                conformal.py (split / Mondrian / weighted / ACI) · model.py (IlliquidPricer + _CompiledHGB + persistence)
                evaluate.py (metrics + ACI shock stress) · benchmark.py · ablation.py · cli.py
-tests/         test_curve · test_conformal · test_pricer · test_cli
+               ui_helpers.py (headless UI logic) · app.py (Streamlit desk workbench)
+tests/         test_curve · test_conformal · test_pricer · test_cli · test_ui
 results/       metrics.json · ablation.json · calibration_curve.csv · sample_predictions.csv · benchmark.json
 ```
 

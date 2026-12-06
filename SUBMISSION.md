@@ -17,7 +17,7 @@ An analyst submits bond CSVs (terms, curve, optional liquidity fields) and recei
 **Trade-offs:** Conformal over Gaussian (distribution-free guarantee; Mondrian prevents illiquid under-coverage). Histogram GBM over deep nets (tabular, `NaN`-native, fast, reproducible).
 
 ## 3. User Interface Design
-Containerized CLI (`illiquid run | price | ablation`) emitting deterministic JSON/CSV artifacts and `.joblib` models; no GUI needed for batch pricing pipelines.
+Headless CLI (`illiquid run | price | ablation`) plus a 5-tab **Streamlit Workbench** (`app.py` / `ui_helpers.py`) for interactive pricing, sensitivity sweeps, CSV batch export, calibration/ESS diagnostics, and ACI shock simulation.
 
 ## 4. System Architecture & Technical Approach
 **Formulation.** `y = PV(c, T; z(t) + s) + eps`, with Nelson-Siegel zero `z`, spread `s`, and heavy-tailed heteroscedastic `eps`. Benchmark `b(x) = PV(s=0)`. Point `y_hat = b + f(x)`, `f` a `HistGradientBoostingRegressor` on `y - b`. Scale `sigma_hat(x)` fits **out-of-fold** `|y - y_hat|` (preventing in-sample shrinkage). Score `s_i = |y_i - y_hat_i| / sigma_hat_i` on held-out calibration data; interval `y_hat +/- q * sigma_hat` with `q` the `ceil((n+1)(1-alpha))`-th smallest score.
@@ -25,8 +25,8 @@ Containerized CLI (`illiquid run | price | ablation`) emitting deterministic JSO
 **Speed:** `_CompiledHGB` flattens trees for `N<=8` inference without `ColumnTransformer` or `threadpool_limits` overhead, and uses single-threaded `_predict_iterations` for batches.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-**Guaranteed:** `0 <= lo <= point <= hi`; intervals nest across confidence levels; identical seeds are byte-identical; outputs are batch-independent and thread-safe; small calibration sets or empty buckets emit `+inf` rather than under-covering; uniform weights equal split conformal; zero-coupon/par PVs match closed forms to `1e-9`.
-**Tested (55 tests):** missing/corrupt optional fields, invalid core fields rejected, extreme bonds, +3pp rate shift, `n_cal=5`, split disjointness, lifecycle errors, `_CompiledHGB` parity, `ThreadPoolExecutor` concurrency, `.joblib` roundtrip/version check, ACI recovery, and `weighted` ESS invariants.
+**Guaranteed:** `0 <= lo <= point <= hi`; intervals nest across confidence levels; identical seeds are byte-identical; outputs are batch-independent and thread-safe; tiny calibration sets or empty buckets return `+inf`; uniform weights equal split conformal; zero-coupon/par PVs match closed forms to `1e-9`.
+**Tested (61 tests):** corrupt/missing optional fields, rejected bad core fields, extreme bonds, +3pp rate shift, `n_cal=5`, disjoint splits, lifecycle errors, `_CompiledHGB` parity, `ThreadPoolExecutor` concurrency, `.joblib` roundtrip, ACI recovery, `weighted` ESS, and UI helpers.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 *Setup:* synthetic market, seed 7, train/cal/test/shifted = 6000/3000/3000/3000, `alpha=0.1`, 1 thread, Python 3.14.7, scikit-learn 1.9.1. Runtime: 25.6 s.

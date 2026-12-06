@@ -18,6 +18,13 @@ dependencies = [
     "threadpoolctl==3.7.0",
 ]
 
+[project.optional-dependencies]
+ui = [
+    "altair==6.3.0",
+    "pandas==3.1.2",
+    "streamlit==1.68.0",
+]
+
 [project.scripts]
 illiquid = "illiquid.cli:main"
 
